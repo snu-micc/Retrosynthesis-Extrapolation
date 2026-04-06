@@ -109,7 +109,7 @@ python round_trip_preprocessing.py --scale 50k --model MT
 ---
 
 ### Step 5 — Evaluate
-Computes all three metrics (Exact-match accuracy, Template distribution, Round-trip accuracy) and prints results to stdout. 
+Computes all three metrics (Exact-match accuracy, Template distribution, Round-trip accuracy). 
 Template distribution files are also saved to `analysis_{SCALE}/`.
 
 ```bash

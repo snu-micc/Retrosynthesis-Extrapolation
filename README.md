@@ -1,152 +1,154 @@
 # Assessing the Extrapolation Capability of Template-free Retrosynthesis Models
 
-This repository provides the code and data to reproduce all results in the paper
-*"Assessing the Extrapolation Capability of Template-free Retrosynthesis Models"*.
+This repository contains the code and data to reproduce all results in the paper:
 
 ---
 
-## Reproducibility
-
-### Environment
+## Environment
 
 ```bash
-conda create -n retro python=3.9
-conda activate retro
+conda create -n localmapper python=3.9
+conda activate localmapper
 pip install pandas rdkit localmapper torch tqdm
 ```
 
----
-
-### Data source
-
-Raw reactions come from the **Lowe USPTO dataset** (Daniel Lowe, *PhD thesis*, University of Cambridge, 2012).
-Atom mapping was added with [LocalMapper](https://github.com/snu-micc/LocalMapper).
-
-The two scales studied are:
-- **50k** — 5,018 test reactions (train cut 39,982 / valid cut 44,998 by template frequency)
-- **480k** — 48,730 test reactions (train cut 383,784 / valid cut 430,303)
-
-To regenerate the train/valid/test split from raw data, run `datasplit_50k.ipynb` or
-`datasplit_480k.ipynb` inside the corresponding `dataset_*/` folder.
-
-Download the raw files at figshare (https://doi.org/10.6084/m9.figshare.30843134)
+> **Note:** LocalMapper requires NumPy 1.x. Use the `localmapper` conda environment for all scripts.
 
 ---
 
-### Model inference
+## Data
 
-Obtain the raw model predictions by running inference with each model.
-The commands below reproduce `prediction_*/` from the test sets.
+Raw reactions are from the **Lowe USPTO dataset** (Daniel Lowe, PhD thesis, University of Cambridge, 2012), atom-mapped with [LocalMapper](https://github.com/snu-micc/LocalMapper).
 
-| Model | Key | Repository |
-|-------|-----|-----------|
-| Molecular Transformer | MT | [pschwllr/MolecularTransformer](https://github.com/pschwllr/MolecularTransformer) | 
-| MEGAN | MG | [molecule-one/megan](https://github.com/molecule-one/megan) |
-| GraphRetro | GR | [vasomnath/graphretro](https://github.com/vsomnath/graphretro) | 
-| Chemformer | CF | [MolecularAI/Chemformer](https://github.com/MolecularAI/Chemformer) |
+Download the raw data files from figshare: **https://doi.org/10.6084/m9.figshare.30843134**
 
+Two dataset scales are studied:
 
+| Scale | Train | Valid | Test |
+|-------|------:|------:|-----:|
+| 50k   | 39,982 | 5,016 | 5,018 |
+| 480k  | 383,784 | 46,519 | 48,730 |
 
-**Round-trip forward prediction with LocalTransform:**
-
-After obtaining retrosynthesis predictions, the predicted reactants(with OOD template) for each
-test molecule are fed to [LocalTransform](https://github.com/kaist-amsg/LocalTransform)
-as forward reaction inputs. The output is saved to
-`prediction_*/round_trip_LT*/LocalTransform_mix_{MODEL}.txt`.
+Splits are sorted by reaction template frequency (descending).
 
 ---
 
-### Step 1. Preprocess predictions
+## Models
 
-Open `preprocessing.ipynb` at the project root and set the two variables at the top of the
-**Configuration** cell:
+| Key | Model | Repository |
+|-----|-------|-----------|
+| MT  | Molecular Transformer | [pschwllr/MolecularTransformer](https://github.com/pschwllr/MolecularTransformer) |
+| MG  | MEGAN | [molecule-one/megan](https://github.com/molecule-one/megan) |
+| GR  | GraphRetro | [vsomnath/graphretro](https://github.com/vsomnath/graphretro) |
+| CF  | Chemformer | [MolecularAI/Chemformer](https://github.com/MolecularAI/Chemformer) |
 
-```python
-SCALE = "50k"   # "50k" or "480k"
-MODEL = "MT"    # "MT" | "MG" | "GR" | "CF"
+Round-trip forward predictions use [LocalTransform](https://github.com/kaist-amsg/LocalTransform).
+
+
+
+
+---
+## Full Pipeline
+
+All scripts must be run from the **project root** directory. 
+
+*Note: The examples below use scale `50k` and model `MT`. You can change these to `480k` and other models (`MG`, `GR`, `CF`) as needed.*
+
+---
+
+### Step 0. Dataset Split 
+Only needed if you want to regenerate splits from the raw `data_{SCALE}.txt`.
+
+```bash
+python datasplit.py --scale 50k
 ```
 
-Run all cells. The output is saved to `analysis_{SCALE}/{MODEL}.txt`.
+---
 
-Repeat for every `MODEL` × `SCALE` combination (8 runs total).
+### Step 1. Preprocess Predictions
+Reads raw model outputs from `prediction_{SCALE}/`, runs [LocalMapper](https://github.com/snu-micc/LocalMapper) to extract reaction templates, and writes `analysis_{SCALE}/{MODEL}.txt`.
 
-- Reads the raw model output from `prediction_{SCALE}/` and the ground-truth from `dataset_{SCALE}/test_{SCALE}.txt`
-- Normalizes predictions to canonical SMILES, pads to exactly 10 predictions per sample
-- Runs [LocalMapper](https://github.com/snu-micc/LocalMapper) on each `prediction >> product` pair to extract a reaction template
-- Writes `product, reactants, prediction, prediction_success, template` to `analysis_{SCALE}/{MODEL}.txt`
+```bash
+python preprocessing.py --scale 50k --model MT
+```
+*(Tip: You can run multiple models sequentially, e.g., `for m in MT MG GR CF; do python preprocessing.py --scale 50k --model $m; done`)*
 
 ---
 
-### Step 2. Preprocess round-trip data 
+### Step 2. Extract Round-Trip Inputs
+Selects OOD predictions from Step 1 to use as LocalTransform inputs. Outputs to `dataset_{SCALE}/round_trip_{SCALE}/`.
 
-Open `round_trip_preprocessing.ipynb` and set:
+```bash
+# To generate inputs without mapping:
+python extract_round_trip.py --scale 50k
 
-```python
-SCALE = "50k"   # "50k" or "480k"
-MODEL = "GR"    # "GR" | "MT" | "MG" | "CF"
+# To also generate the atom-mapped version (_with_mapping.txt) via LocalMapper:
+python extract_round_trip.py --scale 50k --with-mapping
 ```
 
-Run all cells. The output is saved to `analysis_{SCALE}/round_trip_{SCALE}/{MODEL}_ROUND.txt`.
+---
 
-Repeat for all 8 `MODEL` × `SCALE` combinations.
-
-**Inputs used:**
-- `prediction_{SCALE}/round_trip_LT*/LocalTransform_mix_{MODEL}.txt` — LocalTransform forward predictions
-- `dataset_{SCALE}/round_trip_{SCALE}/{MODEL}_ROUND_without_mapping.txt` — (prediction, product) pairs
-
-**Output columns:** `product, prediction, round_trip_prediction, round_trip_prediction_success`
+### Step 3 — Run LocalTransform (forward prediction)
+Feed `{MODEL}_ROUND_with_mapping.txt` to [LocalTransform](https://github.com/kaist-amsg/LocalTransform) to predict the forward reaction product.
+Save the outputs to:
+* **50k**: `prediction_50k/round_trip_LT_50k/LocalTransform_mix_MT.txt`
+* **480k**: `prediction_480k/round_trip_LT/LocalTransform_mix_MT.txt`
 
 ---
 
-### Step 3. Run analysis
+### Step 4 — Build Round-Trip Results
+Combines LocalTransform predictions with the original reactant–product pairs. Outputs `analysis_{SCALE}/round_trip_{SCALE}/{MODEL}_ROUND.txt`.
 
-Open `analysis_50k/result_50k.ipynb` (or `analysis_480k/result_480k.ipynb`) and run all cells.
-The notebook is self-contained and requires no configuration changes.
+```bash
+python round_trip_preprocessing.py --scale 50k --model MT
+```
 
-Three metrics are computed:
+---
+
+### Step 5 — Evaluate
+Computes all three metrics (Exact-match accuracy, Template distribution, Round-trip accuracy) and prints results to stdout. Template distribution files are also saved to `analysis_{SCALE}/`.
+
+```bash
+python evaluate.py --scale 50k --model MT
+
+```
+
+**Metrics reported:**
 
 1. **Exact-match accuracy** (Top-1 to Top-10)
-
 2. **Template distribution** (categorizing predictions)
-
 3. **Round-trip accuracy** (using LocalTransform)
+
 ---
 
-## Output file formats
+## Output Formats
 
-### `analysis_*/{MODEL}.txt`
+### `analysis_{SCALE}/{MODEL}.txt`
 
-CSV with header. One row per prediction rank per test molecule (10 rows per molecule).
+CSV with header. 10 rows per test molecule (one per Top-k rank).
 
-| Column | Type | Description |
-|--------|------|-------------|
-| `product` | SMILES | Target product molecule |
+| Column | Values | Description |
+|--------|--------|-------------|
+| `product` | SMILES | Target product |
 | `reactants` | SMILES | Ground-truth reactants |
-| `prediction` | SMILES | Model prediction (`Nopred` if absent) |
-| `prediction_success` | `true`/`false`/`nopred` | Whether prediction matches ground-truth |
-| `template` | SMARTS | Extracted reaction template (`NoTemplate` if unavailable) |
+| `prediction` | SMILES  | Model prediction |
+| `prediction_success` | `true` / `false` / `nopred` | Exact match with ground truth |
+| `template` | SMARTS | Reaction template extracted by LocalMapper |
 
-Example:
-```
-product,reactants,prediction,prediction_success,template
-COC(=O)c1cc2cc(OCc3ccccc3)ccc2n1S(=O)(=O)c1ccc(Cl)c(Cl)c1,COC(=O)c1cc2cc(OCc3ccccc3)ccc2[nH]1.O=S(=O)(Cl)c1ccc(Cl)c(Cl)c1,COC(=O)c1cc2cc(OCc3ccccc3)ccc2[nH]1.O=S(=O)(Cl)c1ccc(Cl)c(Cl)c1,true,[n:1].Cl-[S:2]>>[n:1]-[S:2]
-COC(=O)c1cc2cc(OCc3ccccc3)ccc2n1S(=O)(=O)c1ccc(Cl)c(Cl)c1,COC(=O)c1cc2cc(OCc3ccccc3)ccc2[nH]1.O=S(=O)(Cl)c1ccc(Cl)c(Cl)c1,COC(=O)c1cc2cc(OCc3ccccc3)ccc2n1S(=O)(=O)c1ccc(Cl)c(Cl)c1.O,nopred,NoTemplate
-```
+### `analysis_{SCALE}/round_trip_{SCALE}/{MODEL}_ROUND.txt`
 
-### `analysis_*/round_trip_*/{MODEL}_ROUND.txt`
+CSV with header. One row per round-trip prediction.
 
-CSV with header. One row per prediction rank per test molecule.
-
-| Column | Type | Description |
-|--------|------|-------------|
+| Column | Values | Description |
+|--------|--------|-------------|
 | `product` | SMILES | Original target product |
 | `prediction` | SMILES | Retrosynthesis prediction |
-| `round_trip_prediction` | SMILES | Forward-reaction product predicted by LocalTransform |
-| `round_trip_prediction_success` | `true`/`false` | Whether round-trip reproduces the product |
+| `round_trip_prediction` | SMILES  | Forward product predicted by LocalTransform |
+| `round_trip_prediction_success` | `true` / `false` | Whether round-trip recovers the original product |
 
-### `analysis_*/template_distribution_{MODEL}.txt`
+### `analysis_{SCALE}/template_distribution_{MODEL}.txt`
 
-Plain text. Cumulative label counts at each Top-k rank.
+Cumulative template label counts at each Top-k rank.
 
 ```
 Top-1 :
@@ -158,6 +160,3 @@ Top-1 :
 Top-2 :
   ...
 ```
-
-
-

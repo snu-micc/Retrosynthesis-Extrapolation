@@ -105,11 +105,11 @@ The notebook is self-contained and requires no configuration changes.
 
 Three metrics are computed:
 
-1. **Exact-match accuracy** 
+1. **Exact-match accuracy** (Top-1 to Top-10)
 
-2. **Template distribution** 
+2. **Template distribution** (categorizing predictions)
 
-3. **Round-trip accuracy** 
+3. **Round-trip accuracy** (using LocalTransform)
 ---
 
 ## Output file formats

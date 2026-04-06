@@ -52,7 +52,8 @@ Round-trip forward predictions use [LocalTransform](https://github.com/kaist-ams
 
 All scripts must be run from the **project root** directory. 
 
-*Note: The examples below use scale `50k` and model `MT`. You can change these to `480k` and other models (`MG`, `GR`, `CF`) as needed.*
+*Note: The examples below use scale `50k` and model `MT`. 
+You can change these to `480k` and other models (`MG`, `GR`, `CF`) as needed.*
 
 ---
 
@@ -76,7 +77,8 @@ python preprocessing.py --scale 50k --model MT
 ---
 
 ### Step 2. Extract Round-Trip Inputs
-Selects OOD predictions from Step 1 to use as LocalTransform inputs. Outputs to `dataset_{SCALE}/round_trip_{SCALE}/`.
+Selects OOD predictions from Step 1 to use as LocalTransform inputs. 
+Outputs to `dataset_{SCALE}/round_trip_{SCALE}/`.
 
 ```bash
 # To generate inputs without mapping:
@@ -97,7 +99,8 @@ Save the outputs to:
 ---
 
 ### Step 4 — Build Round-Trip Results
-Combines LocalTransform predictions with the original reactant–product pairs. Outputs `analysis_{SCALE}/round_trip_{SCALE}/{MODEL}_ROUND.txt`.
+Combines LocalTransform predictions with the original reactant–product pairs. 
+Outputs `analysis_{SCALE}/round_trip_{SCALE}/{MODEL}_ROUND.txt`.
 
 ```bash
 python round_trip_preprocessing.py --scale 50k --model MT
@@ -106,7 +109,8 @@ python round_trip_preprocessing.py --scale 50k --model MT
 ---
 
 ### Step 5 — Evaluate
-Computes all three metrics (Exact-match accuracy, Template distribution, Round-trip accuracy) and prints results to stdout. Template distribution files are also saved to `analysis_{SCALE}/`.
+Computes all three metrics (Exact-match accuracy, Template distribution, Round-trip accuracy) and prints results to stdout. 
+Template distribution files are also saved to `analysis_{SCALE}/`.
 
 ```bash
 python evaluate.py --scale 50k --model MT

@@ -148,7 +148,7 @@ CSV with header. One row per round-trip prediction.
 | `product` | SMILES | Original target product |
 | `prediction` | SMILES | Retrosynthesis prediction |
 | `round_trip_prediction` | SMILES  | Forward product predicted by LocalTransform |
-| `round_trip_prediction_success` | `true` / `false` | Whether round-trip recovers the original product |
+| `round_trip_prediction_success` | `true` / `false` / `nopred` | Whether round-trip recovers the original product |
 
 ### `analysis_{SCALE}/template_distribution_{MODEL}.txt`
 

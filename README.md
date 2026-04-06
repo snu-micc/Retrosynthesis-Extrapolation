@@ -29,7 +29,7 @@ The two scales studied are:
 To regenerate the train/valid/test split from raw data, run `datasplit_50k.ipynb` or
 `datasplit_480k.ipynb` inside the corresponding `dataset_*/` folder.
 
-Additionally, the dataset is available at https://doi.org/10.6084/m9.figshare.30843134
+Download the raw files at figshare (https://doi.org/10.6084/m9.figshare.30843134)
 
 ---
 

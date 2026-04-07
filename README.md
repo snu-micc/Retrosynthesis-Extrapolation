@@ -1,7 +1,15 @@
 # Assessing the Extrapolation Capability of Template-free Retrosynthesis Models
 
-This repository contains the code and data to reproduce all results in the paper:
-Assessing the Extrapolation Capability of Template-free Retrosynthesis Models
+This repository contains the code and data to reproduce all results in the paper: Assessing the Extrapolation Capability of Template-free Retrosynthesis Models
+
+## Contents
+
+- [Environment](#environment)
+- [Data](#data)
+- [Quick start](#quick-start)
+- [Models](#models)
+- [Full Pipeline](#full-pipeline)
+
 ---
 
 ## Environment
@@ -11,8 +19,7 @@ conda create -n localmapper python=3.9
 conda activate localmapper
 pip install pandas rdkit localmapper torch tqdm
 ```
-
-> **Note:** LocalMapper requires NumPy 1.x. Use the `localmapper` conda environment for all scripts.
+**Note:** LocalMapper requires NumPy 1.x. Use the `localmapper` conda environment for all scripts.
 
 ---
 
@@ -33,6 +40,12 @@ Splits are sorted by reaction template frequency (descending).
 
 ---
 
+## Quick start
+Dataset-specific and model-specific evaluations can be executed using the `evaluate.ipynb` notebook. 
+You can also use it to quickly check the results reported in the paper after downloading the data.
+
+---
+
 ## Models
 
 | Key | Model | Repository |
@@ -45,15 +58,12 @@ Splits are sorted by reaction template frequency (descending).
 Round-trip forward predictions use [LocalTransform](https://github.com/kaist-amsg/LocalTransform).
 
 
-
-
 ---
 ## Full Pipeline
 
 All scripts must be run from the **project root** directory. 
 
 *Note: The examples below use scale `50k` and model `MT`. You can change these to `480k` and other models (`MG`, `GR`, `CF`) as needed.*
-> **Tip:** Dataset-specific and model-specific evaluations can be executed using the evaluate.ipynb notebook. You can also use it to quickly check the results reported in the paper.
 ---
 
 ### Step 0. Dataset Split 

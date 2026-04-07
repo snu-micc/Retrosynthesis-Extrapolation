@@ -64,7 +64,6 @@ Round-trip forward predictions use [LocalTransform](https://github.com/kaist-ams
 All scripts must be run from the **project root** directory. 
 
 *Note: The examples below use scale `50k` and model `MT`. You can change these to `480k` and other models (`MG`, `GR`, `CF`) as needed.*
----
 
 ### Step 0. Dataset Split 
 Only needed if you want to regenerate splits from the raw `data_{SCALE}.txt`.
